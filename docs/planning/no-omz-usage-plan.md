@@ -67,3 +67,48 @@ underlying binaries still install and work when invoked directly.
   `bun install -g`; Tailscale (best-effort)
 - Skippable via flags: `--skip-postgres`, `--skip-vault`, `--skip-cloud`,
   `--skip <module>` (repeatable), `--only <module>`, `--print-plan`
+
+## Dependency audit vs local macOS (2026-08-03)
+
+ACFS dependency modules cross-checked against this Mac (`command -v`):
+
+| Dependency (manifest module) | On this Mac? | Notes |
+|---|---|---|
+| curl, git, jq, gpg, unzip, tar, xz (`base.system`) | yes | system/homebrew |
+| build toolchain (`build-essential` ≈ Xcode CLT) | yes | cc/make present |
+| zsh (`shell.zsh`) | yes | /bin/zsh (macOS default) |
+| oh-my-zsh + p10k (`shell.omz`) | no | intentionally absent |
+| rg, tmux, fzf, direnv, gh, lsof, rsync, dig, nc (`cli.modern`) | yes | homebrew |
+| eza, bat, fd (`cli.modern`, best-effort) | yes | |
+| git-lfs (`cli.modern`) | no | |
+| lsd (`cli.modern`) | no | eza covers same role |
+| btop, dust, neovim (`cli.modern`, best-effort) | no | |
+| strace (`cli.modern`) | n/a | Linux-only |
+| docker (`cli.modern`) | yes | /usr/local/bin/docker |
+| lazygit (`tools.lazygit`) | yes | |
+| lazydocker (`tools.lazydocker`) | no | |
+| tailscale (`network.tailscale`) | yes | |
+| bun (`lang.bun`) | yes | already installed via brew |
+| uv (`lang.uv`) | yes | |
+| rustup/cargo (`lang.rust`) | yes | |
+| go (`lang.go`) | yes | |
+| node (`lang.nvm`) | yes (node) | nvm itself absent; node via brew |
+| atuin (`tools.atuin`) | yes | |
+| zoxide (`tools.zoxide`) | yes | |
+| ast-grep (`tools.ast_grep`) | no | |
+| claude (`agents.claude`) | yes | ~/.local/bin/claude |
+| codex (`agents.codex`) | yes | brew — no bun needed locally |
+| gemini (`agents.gemini`) | yes | |
+| antigravity (`agents.antigravity`) | yes (`agy`) | ~/.local/bin/agy |
+| opencode (`agents.opencode`) | yes | |
+| vault (`tools.vault`) | no | `--skip-vault` exists |
+| postgresql 18 (`db.postgres18`) | no | `--skip-postgres` exists |
+| wrangler, supabase, vercel (`cloud.*`) | no | `--skip-cloud` exists |
+
+Not checked here: the ~30 `stack.*`/`utils.*` Dicklesworthstone tools (ntm,
+mcp_agent_mail, ubs, beads, cass, dcg, ru, …) — those are ACFS's payload, not
+prerequisites; none present locally.
+
+Takeaway: the heavyweight optional deps (postgres, vault, cloud CLIs) already
+have skip flags; bun is only required by `agents.codex` in the manifest, and
+codex is already installed via Homebrew on this machine.
