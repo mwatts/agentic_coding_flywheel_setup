@@ -112,3 +112,68 @@ prerequisites; none present locally.
 Takeaway: the heavyweight optional deps (postgres, vault, cloud CLIs) already
 have skip flags; bun is only required by `agents.codex` in the manifest, and
 codex is already installed via Homebrew on this machine.
+
+## Minimal per-tool install list for macOS (no ACFS installer)
+
+Every ACFS stack tool ships its own upstream `install.sh` (checksummed in
+`checksums.yaml`); ACFS just orchestrates them. On macOS they can be run
+directly, one per tool. Most are Rust or Go binaries installed to
+`~/.local/bin`; `cargo install --git <repo>` is the fallback if an installer
+turns out Linux-only. **Caveat: only tested by ACFS on Ubuntu — macOS support
+per-tool is upstream's claim, not verified here.**
+
+### Prerequisites still missing locally
+
+```bash
+brew install git-lfs ast-grep     # ast-grep needed by ubs
+```
+
+### Core agent-workflow tools
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Dicklesworthstone/ntm/main/install.sh | bash                                 # ntm  — tmux agent cockpit
+curl -fsSL https://raw.githubusercontent.com/Dicklesworthstone/mcp_agent_mail_rust/refs/heads/main/install.sh | bash      # agent mail — MCP inter-agent messaging
+curl -fsSL https://raw.githubusercontent.com/Dicklesworthstone/destructive_command_guard/main/install.sh | bash           # dcg  — dangerous-command hook
+curl -fsSL https://raw.githubusercontent.com/Dicklesworthstone/ultimate_bug_scanner/main/install.sh | bash                # ubs  — bug scanner
+curl -fsSL https://raw.githubusercontent.com/Dicklesworthstone/beads_rust/main/install.sh | bash                          # br   — issue tracker
+curl -fsSL https://raw.githubusercontent.com/Dicklesworthstone/beads_viewer/main/install.sh | bash                        # bv   — beads TUI
+curl -fsSL https://raw.githubusercontent.com/Dicklesworthstone/coding_agent_session_search/main/install.sh | bash         # cass — session search
+curl -fsSL https://raw.githubusercontent.com/Dicklesworthstone/cass_memory_system/main/install.sh | bash                  # cm   — procedural memory
+curl -fsSL https://raw.githubusercontent.com/Dicklesworthstone/coding_agent_account_manager/main/install.sh | bash        # caam — auth switching
+```
+
+### Optional (install on demand)
+
+| Tool | Purpose | Install |
+|---|---|---|
+| ms | knowledge mgmt + semantic search | `curl -fsSL https://raw.githubusercontent.com/Dicklesworthstone/meta_skill/main/scripts/install.sh \| bash` |
+| apr | automated plan reviser | `.../automated_plan_reviser_pro/main/install.sh` |
+| jfp | curated prompt library | `curl -fsSL https://jeffreysprompts.com/install-cli.sh \| bash` |
+| pt | stuck-process triage | `.../process_triage/main/install.sh` |
+| ru | multi-repo updater | `.../repo_updater/main/install.sh` |
+| slb | two-person rule for dangerous cmds | `.../simultaneous_launch_button/main/scripts/install.sh` |
+| rch | remote compilation offload | `.../remote_compilation_helper/main/install.sh` |
+| brenner_bot | research session manager | `.../brenner_bot/main/install.sh` |
+| wa | WezTerm automation | no installer — `cargo install --git https://github.com/Dicklesworthstone/wezterm_automata` |
+| fsfs | hybrid local search | `.../frankensearch/refs/heads/main/install.sh` |
+| sbh | disk-pressure defense (cross-platform) | `.../storage_ballast_helper/main/scripts/install.sh` |
+| casr | cross-agent session resumer | `.../cross_agent_session_resumer/main/install.sh` |
+| asb | agent settings backup | `.../agent_settings_backup_script/main/install.sh` |
+| dsr | self-releaser | `.../doodlestein_self_releaser/main/install.sh` |
+| pcr | post-compact reminder hook | `.../post_compact_reminder/main/install-post-compact-reminder.sh` |
+| srps | resource protection (ananicy-cpp) | **Linux-only — skip on macOS** |
+
+(`...` = `https://raw.githubusercontent.com/Dicklesworthstone`)
+
+### Small utils
+
+giil, csctf, xf, tru (toon_rust), rano, mdwb, s2p — same pattern:
+`curl -fsSL https://raw.githubusercontent.com/Dicklesworthstone/<repo>/main/install.sh | bash`.
+rust_proxy, aadc, caut have no installer — `cargo install --git` from source.
+
+### Recommended order for a Mac trial
+
+1. `brew install git-lfs ast-grep`
+2. Core block above (9 commands), verify each with `<tool> --help`
+3. Add optionals only when a workflow needs them
+4. Skip entirely: postgres, vault, wrangler/supabase/vercel, oh-my-zsh, srps
