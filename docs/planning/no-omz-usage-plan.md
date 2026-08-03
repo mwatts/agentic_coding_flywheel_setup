@@ -171,6 +171,54 @@ giil, csctf, xf, tru (toon_rust), rano, mdwb, s2p — same pattern:
 `curl -fsSL https://raw.githubusercontent.com/Dicklesworthstone/<repo>/main/install.sh | bash`.
 rust_proxy, aadc, caut have no installer — `cargo install --git` from source.
 
+### Script-free install of the 9 core tools (no `curl | bash`)
+
+Verified 2026-08-03 via GitHub API: all core tools except ubs publish prebuilt
+darwin-arm64 release binaries with sha256 files. Corrections to manifest
+metadata: caam is Go (not TypeScript); cm ships a bun-*compiled* standalone
+binary, so no bun runtime is needed to use it.
+
+Option A — prebuilt binaries via `gh release download` (recommended):
+
+```bash
+mkdir -p ~/.local/bin && cd "$(mktemp -d)"
+gh release download -R Dicklesworthstone/ntm                          -p 'ntm_darwin_arm64.tar.gz'
+gh release download -R Dicklesworthstone/beads_viewer                 -p 'bv_darwin_arm64.tar.gz'
+gh release download -R Dicklesworthstone/mcp_agent_mail_rust          -p 'mcp-agent-mail-aarch64-apple-darwin.tar.gz'
+gh release download -R Dicklesworthstone/beads_rust                   -p '*darwin_arm64.tar.gz'
+gh release download -R Dicklesworthstone/coding_agent_session_search  -p 'cass-darwin-arm64.tar.gz'
+gh release download -R Dicklesworthstone/destructive_command_guard    -p 'dcg-aarch64-apple-darwin.tar.xz'
+gh release download -R Dicklesworthstone/coding_agent_account_manager -p '*darwin_arm64.tar.gz'
+gh release download -R Dicklesworthstone/cass_memory_system           -p 'cass-memory-macos-arm64'
+for f in *.tar.gz *.tar.xz; do tar xf "$f"; done
+chmod +x cass-memory-macos-arm64 && mv cass-memory-macos-arm64 ~/.local/bin/cass-memory
+# move extracted binaries (ntm, bv, mcp-agent-mail, br, cass, dcg, caam) into ~/.local/bin
+```
+
+ubs (plain bash + modules/, uv-based):
+
+```bash
+git clone --depth 1 https://github.com/Dicklesworthstone/ultimate_bug_scanner ~/.local/share/ubs
+ln -s ~/.local/share/ubs/ubs ~/.local/bin/ubs
+```
+
+Option B — build from source (Go/Rust toolchains already present):
+
+```bash
+go install github.com/Dicklesworthstone/ntm@latest
+go install github.com/Dicklesworthstone/beads_viewer@latest          # binary lands as 'beads_viewer'; rename to bv
+go install github.com/Dicklesworthstone/coding_agent_account_manager@latest
+cargo install --git https://github.com/Dicklesworthstone/mcp_agent_mail_rust
+cargo install --git https://github.com/Dicklesworthstone/beads_rust
+cargo install --git https://github.com/Dicklesworthstone/coding_agent_session_search
+cargo install --git https://github.com/Dicklesworthstone/destructive_command_guard
+```
+
+cm is TypeScript — building needs bun; use the release binary (Option A) or skip.
+Note: installers also do post-install wiring the binary alone doesn't (dcg
+registers a Claude Code hook in `~/.claude/settings.json`; mcp-agent-mail
+needs MCP registration). That wiring must be done by hand — see each README.
+
 ### Recommended order for a Mac trial
 
 1. `brew install git-lfs ast-grep`
